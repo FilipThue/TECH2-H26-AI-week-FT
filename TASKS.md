@@ -67,6 +67,26 @@ Each individual is assigned a unique identifier (variable `userid`), which remai
     3. Number of unique survey waves.
     4. The first and last dates observed in the dataset.
 
+### Implementation plan (Part 1)
+
+- **Libraries:** `pandas` to read and combine the files, with a glob pattern
+  (`pathlib.Path.glob`) to find them.
+- **Function `load_sce(data_dir='data')`** (own cell, NumPy docstring):
+    1. Find the wave files with `sorted(Path(data_dir).glob('SCE-*.csv'))`. The
+       pattern leaves out `CPI.csv`.
+    2. Read each file with `pd.read_csv(f, sep=';', parse_dates=['date'])`. The SCE
+       files use semicolons, not commas.
+    3. Combine them with a single `pd.concat(..., ignore_index=True)`. Don't
+       concatenate inside a loop.
+    4. Sort by `['userid', 'date']`. The glob returns files alphabetically, not
+       chronologically, and the Part 2 numeracy fill needs each person's rows in
+       time order.
+- **Function `report_sample_stats(df)`** (own cell): returns the four statistics
+  as a `pd.Series`
+  (`df['userid'].nunique()`, `len(df)`, `df['wid'].nunique()`,
+  `df['date'].min()` / `.max()`). Part 2.6 reuses it for the final data set.
+- **Expected result:** 139 files (Jun 2013 – Dec 2024), about 176,000 rows.
+
 ***
 ## Part 2 — Data pre-processing
 
